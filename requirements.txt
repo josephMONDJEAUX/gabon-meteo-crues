@@ -1,0 +1,4 @@
+dbt-duckdb
+dlt[duckdb]
+sqlfluff
+sqlfluff-templater-dbt
