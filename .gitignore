@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+*.duckdb
+*.duckdb.wal
+meteo_gabon/target/
+meteo_gabon/logs/
+meteo_gabon/dbt_packages/
+

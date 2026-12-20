@@ -1,0 +1,4 @@
+dbt-duckdb==1.12.0
+dlt[duckdb]==1.33.0
+sqlfluff==4.6.1
+sqlfluff-templater-dbt
