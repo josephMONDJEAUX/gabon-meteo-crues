@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_openmeteo__meteo_libreville
+    description: Météo journalière à Libreville, une ligne par jour depuis 1991.
+    columns:
+      - name: date_jour
+        description: Jour de la mesure
+        data_tests:
+          - unique
+          - not_null
+      - name: pluie_mm
+        description: Cumul de pluie sur la journée, en millimètres
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 500
+      - name: heures_pluie
+        description: Nombre d'heures de pluie dans la journée
+      - name: temp_max_c
+        description: Température maximale, en °C
+      - name: temp_min_c
+        description: Température minimale, en °C
+      - name: vent_max_kmh
+        description: Vent maximal, en km/h
+      - name: charge_le
+        description: Date et heure du chargement par dlt (sert au contrôle de fraîcheur)
+  - name: stg_openmeteo__debit_komo
+    description: Débit journalier de la Komo à Kango, une ligne par jour depuis 1997.
+    columns:
+      - name: date_jour
+        description: Jour de la mesure
+        data_tests:
+          - unique
+          - not_null
+      - name: debit_m3s
+        description: Débit moyen sur la journée, en m³/s
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 10000
+      - name: charge_le
+        description: Date et heure du chargement par dlt (sert au contrôle de fraîcheur)

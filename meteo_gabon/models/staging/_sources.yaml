@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: openmeteo
+    description: Données brutes chargées par le script dlt (ingestion/ingestion_openmeteo.py)
+    schema: raw
+    tables:
+      - name: meteo_libreville
+        description: Météo journalière à Libreville (archive Open-Meteo)
+      - name: debit_komo
+        description: Débit journalier simulé de la Komo en aval de Kango (GloFAS) Vide avant le 01/01/1997, l'API ne fournit pas de données plus anciennes pour ce point.

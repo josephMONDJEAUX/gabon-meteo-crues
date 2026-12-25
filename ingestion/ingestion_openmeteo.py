@@ -6,17 +6,17 @@ import requests
 
 # CONFIGURATION DES APIS ET DES PARAMÈTRES GÉOGRAPHIQUES
 
-# Points d'accès (endpoints) Open-Meteo : archives météo et prévisions/historique hydrologique
+#archives météo et prévisions/historique hydrologique
 URL_METEO = "https://archive-api.open-meteo.com/v1/archive"
 URL_DEBIT = "https://flood-api.open-meteo.com/v1/flood"
 
 # Coordonnées GPS des zones étudiées au Gabon
-LIBREVILLE = {"latitude": 0.39, "longitude": 9.45}  # Capitale (zone côtière)
-KOMO = {"latitude": 0.15, "longitude": 9.85}  # Komo en aval de Kango, avant l'estuaire     # Bassin du fleuve Komo (amont estuaire)
+LIBREVILLE = {"latitude": 0.39, "longitude": 9.45}  
+KOMO = {"latitude": 0.15, "longitude": 9.85} 
 
 # Plage temporelle d'extraction
 DATE_DEBUT = "1991-01-01"
-# L'API d'archive météo présente un décalage d'environ 5 jours pour consolider les données
+# 5 jours de delay pour consolider les données
 DATE_FIN = str(date.today() - timedelta(days=6))
 
 
@@ -25,7 +25,6 @@ DATE_FIN = str(date.today() - timedelta(days=6))
 def appeler_api(url: str, params: dict) -> dict:
     """Interroge une API Open-Meteo et retourne le dictionnaire des données journalières."""
     reponse = requests.get(url, params=params, timeout=120)
-    # Lève une exception HTTP (4xx ou 5xx) si la requête échoue
     reponse.raise_for_status()
     return reponse.json()["daily"]
 
@@ -52,10 +51,8 @@ def meteo_libreville():
     }
 
     donnees = appeler_api(URL_METEO, params)
-    # Horodatage UTC de l'ingestion pour la traçabilité (audit) dans l'entrepôt
     charge_le = datetime.now(timezone.utc)
 
-    # Parcours parallèle des listes renvoyées par l'API (1 index = 1 journée)
     for i, jour in enumerate(donnees["time"]):
         yield {
             "date": jour,
@@ -92,7 +89,7 @@ def debit_komo():
 # EXÉCUTION DU PIPELINE VERS DUCKDB
 
 if __name__ == "__main__":
-    # Crée le répertoire de destination 'data/' s'il n'existe pas encore
+   
     Path("data").mkdir(parents=True, exist_ok=True)
 
     # Initialisation du pipeline dlt vers la base locale DuckDB (schéma 'raw')
@@ -102,7 +99,7 @@ if __name__ == "__main__":
         dataset_name="raw",
     )
 
-    # Exécution simultanée des deux ressources et affichage du rapport de chargement
+    # Exécution simultanée des deux ressources et rapport de chargement
     infos = pipeline.run([meteo_libreville(), debit_komo()])
     print(infos)
 
