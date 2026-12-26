@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: int_pluie_normales_mensuelles
+    description: >
+      Normale de pluie de chaque mois à Libreville, sur la période de référence 1991-2020
+      (moyenne des 30 cumuls mensuels).
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "nb_annees = 30"
+    columns:
+      - name: mois
+        description: Numéro du mois (1 à 12)
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      - name: pluie_normale_mm
+        description: Cumul de pluie moyen du mois, en millimètres
+      - name: nb_annees
+        description: Nombre d'années utilisées pour la moyenne (contrôle, doit valoir 30)
+
+  - name: int_komo_seuils_crue
+    description: >
+      Seuils de crue de la Komo en aval de Kango, calculés sur toute la période disponible
+      (depuis le 01/01/1997). Le seuil de vigilance est le 90e centile du débit journalier,
+      le seuil d'alerte le 95e centile : la Komo ne les dépasse que 10 % et 5 % du temps.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: >
+              debit_moyen_m3s < seuil_vigilance_m3s
+              and seuil_vigilance_m3s < seuil_alerte_m3s
+              and seuil_alerte_m3s < debit_max_m3s
+    columns:
+      - name: debit_moyen_m3s
+        description: Débit moyen journalier sur toute la période, en m³/s
+        data_tests:
+          - not_null
+      - name: seuil_vigilance_m3s
+        description: 90e centile du débit journalier, en m³/s (dépassé 10 % des jours)
+        data_tests:
+          - not_null
+      - name: seuil_alerte_m3s
+        description: 95e centile du débit journalier, en m³/s (dépassé 5 % des jours)
+        data_tests:
+          - not_null
+      - name: debit_max_m3s
+        description: Débit journalier maximum simulé sur la période, en m³/s
+      - name: nb_jours
+        description: Nombre de jours utilisés pour le calcul (contrôle)
