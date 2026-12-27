@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: fct_debit_jour
+    description: Débit journalier de la Komo (depuis 1997) avec son statut de crue, déterminé par les seuils de int_komo_seuils_crue.
+    columns:
+      - name: date_jour
+        data_tests: [unique, not_null]
+      - name: debit_m3s
+        description: Débit journalier simulé, en m³/s
+        data_tests: [not_null]
+      - name: statut_crue
+        description: normal (sous le 90e centile), vigilance (entre le 90e et le 95e), alerte (au-dessus du 95e)
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['normal', 'vigilance', 'alerte']
+
+  - name: fct_meteo_jour
+    description: Météo journalière à Libreville (depuis 1991), avec un repère de forte pluie.
+    columns:
+      - name: date_jour
+        data_tests: [unique, not_null]
+      - name: est_forte_pluie
+        description: Vrai si la pluie de la journée atteint au moins 50 mm
+        data_tests: [not_null]
+
+  - name: fct_bilan_mensuel
+    description: >
+      Une ligne par mois depuis 1991 : cumul de pluie face à la normale 1991-2020, jours de forte pluie,
+      débit maximum et jours d'alerte crue de la Komo (vides avant 1997).
+    columns:
+      - name: debut_mois
+        description: Premier jour du mois
+        data_tests: [unique, not_null]
+      - name: ecart_normale_pct
+        description: Écart du cumul de pluie par rapport à la normale du mois, en %
+      - name: jours_alerte_crue
+        description: Nombre de jours du mois où la Komo a dépassé le seuil d'alerte
+      - name: est_mois_complet
+        description: Faux pour le mois en cours, dont le cumul n'est pas encore comparable à la normale
+        data_tests: [not_null]
