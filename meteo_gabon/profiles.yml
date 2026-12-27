@@ -1,0 +1,7 @@
+meteo_gabon:
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/meteo_gabon.duckdb
+      threads: 1
+  target: dev
