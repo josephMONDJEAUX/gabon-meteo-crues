@@ -228,3 +228,5 @@ meteo_gabon/target/
 meteo_gabon/logs/
 meteo_gabon/dbt_packages/
 logs/
+.user.yml
+

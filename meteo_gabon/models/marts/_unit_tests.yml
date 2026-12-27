@@ -1,0 +1,24 @@
+unit_tests:
+  - name: test_statut_crue_selon_les_seuils
+    description: >
+      Vérifie la règle de statut de crue : sous le seuil de vigilance = normal,
+      entre vigilance et alerte = vigilance, à partir du seuil d'alerte = alerte.
+    model: fct_debit_jour
+    given:
+      - input: ref('stg_openmeteo__debit_komo')
+        rows:
+          - {date_jour: 2024-01-01, debit_m3s: 300}
+          - {date_jour: 2024-01-02, debit_m3s: 626}
+          - {date_jour: 2024-01-03, debit_m3s: 700}
+          - {date_jour: 2024-01-04, debit_m3s: 728}
+          - {date_jour: 2024-01-05, debit_m3s: 2000}
+      - input: ref('int_komo_seuils_crue')
+        rows:
+          - {seuil_vigilance_m3s: 626, seuil_alerte_m3s: 728}
+    expect:
+      rows:
+        - {date_jour: 2024-01-01, debit_m3s: 300, statut_crue: normal}
+        - {date_jour: 2024-01-02, debit_m3s: 626, statut_crue: vigilance}
+        - {date_jour: 2024-01-03, debit_m3s: 700, statut_crue: vigilance}
+        - {date_jour: 2024-01-04, debit_m3s: 728, statut_crue: alerte}
+        - {date_jour: 2024-01-05, debit_m3s: 2000, statut_crue: alerte}
