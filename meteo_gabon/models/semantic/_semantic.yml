@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: metricflow_time_spine
+    description: Calendrier de référence (un jour par ligne) utilisé par MetricFlow pour les regroupements par date.
+    time_spine:
+      standard_granularity_column: date_jour
+    columns:
+      - name: date_jour
+        granularity: day
+
+semantic_models:
+  - name: meteo_jour
+    description: Météo journalière à Libreville
+    model: ref('fct_meteo_jour')
+    defaults:
+      agg_time_dimension: date_jour
+    entities:
+      - name: jour_meteo
+        type: primary
+        expr: date_jour
+    dimensions:
+      - name: date_jour
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: pluie
+        agg: sum
+        expr: pluie_mm
+      - name: nb_jours_forte_pluie
+        agg: sum
+        expr: case when est_forte_pluie then 1 else 0 end
+
+  - name: debit_jour
+    description: Débit journalier de la Komo avec son statut de crue
+    model: ref('fct_debit_jour')
+    defaults:
+      agg_time_dimension: date_jour
+    entities:
+      - name: jour_debit
+        type: primary
+        expr: date_jour
+    dimensions:
+      - name: date_jour
+        type: time
+        type_params:
+          time_granularity: day
+      - name: statut_crue
+        type: categorical
+    measures:
+      - name: nb_jours_alerte
+        agg: sum
+        expr: case when statut_crue = 'alerte' then 1 else 0 end
+      - name: debit_max
+        agg: max
+        expr: debit_m3s
+
+metrics:
+  - name: cumul_pluie_mm
+    label: Cumul de pluie (mm)
+    description: Somme de la pluie journalière à Libreville
+    type: simple
+    type_params:
+      measure: pluie
+
+  - name: jours_forte_pluie
+    label: Jours de forte pluie
+    description: Nombre de jours où la pluie atteint au moins 50 mm à Libreville
+    type: simple
+    type_params:
+      measure: nb_jours_forte_pluie
+
+  - name: jours_alerte_crue
+    label: Jours d'alerte crue
+    description: Nombre de jours où la Komo dépasse son seuil d'alerte (95e centile)
+    type: simple
+    type_params:
+      measure: nb_jours_alerte
+
+  - name: debit_max_m3s
+    label: Débit maximum (m³/s)
+    description: Débit journalier maximum de la Komo
+    type: simple
+    type_params:
+      measure: debit_max
